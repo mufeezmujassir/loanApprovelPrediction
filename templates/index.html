@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Approval Prediction</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .input-help {
+            display: block;
+            font-size: 0.9em;
+            color: #7f8c8d;
+            font-weight: normal;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .input-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 20px;
+            padding-right: 50px;
+        }
+
+        .currency-input {
+            position: relative;
+        }
+
+        .submit-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result-container {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            display: none;
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.6);
+            position: relative;
+        }
+
+
+        .result-container.show {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+        .result-card {
+            font-size: 1.6em;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+        .loader {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        .approved {
+            color: #2ecc71;
+            text-shadow: 0 0 10px #27ae60;
+            font-weight: 700;
+            font-size: 1.8em;
+        }
+
+        .rejected {
+            color: #e74c3c;
+            text-shadow: 0 0 10px #c0392b;
+            font-weight: 700;
+            font-size: 1.8em;
+        }
+
+        .pending {
+            color: #f39c12;
+            text-shadow: 0 0 10px #d68910;
+            font-weight: 700;
+            font-size: 1.8em;
+        }
+
+        .icon {
+            margin-right: 12px;
+            font-size: 2em;
+            vertical-align: middle;
+        }
+
+
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                text-shadow: 0 0 15px #2ecc71, 0 0 30px #27ae60;
+            }
+            50% {
+                text-shadow: 0 0 30px #2ecc71, 0 0 45px #27ae60;
+            }
+        }
+
+        .icon {
+            color: #667eea;
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calculator"></i> Loan Approval Prediction</h1>
+            <p>Get instant prediction on your loan approval status</p>
+        </div>
+
+        <div class="form-container">
+            <form method="post" accept-charset="utf-8">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label><i class="fas fa-users icon"></i>Number of Dependents:
+                            <span class="input-help">Enter the total number of people financially dependent on you (e.g., spouse, children, parents)</span>
+                        </label>
+                        <input type="number" id="dependents" name="dependents" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fas fa-briefcase icon"></i>Employment Status:
+                            <span class="input-help">Select whether you are currently self-employed or not</span>
+                        </label>
+                        <select name="self_employed" id="self_employed">
+                            {% for self_employed in self_employed %}
+                                <option value="{{self_employed}}">{{self_employed}}</option>
+                            {% endfor%}
+                        </select>
+                    </div>
+
+                    <div class="input-group currency-input">
+                        <label><i class="fas fa-coins icon"></i>Annual Income:
+                            <span class="input-help">Enter your total yearly income before taxes</span>
+                        </label>
+                        <input type="number" id="income_annum" name="income_annum" required>
+                    </div>
+
+                    <div class="input-group currency-input">
+                        <label><i class="fas fa-money-bill-wave icon"></i>Loan Amount Requested:
+                            <span class="input-help">Enter the total loan amount you wish to apply for</span>
+                        </label>
+                        <input type="number" id="loan_amount" name="loan_amount" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fas fa-calendar-alt icon"></i>Loan Term (in years):
+                            <span class="input-help">Enter the repayment period in years (e.g. 5 years for 60 months)</span>
+                        </label>
+                        <input type="number" name="loan_term" id="loan_term" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fas fa-chart-line icon"></i>CIBIL Score (300–900):
+                            <span class="input-help">Enter your current credit score</span>
+                        </label>
+                        <input type="number" id="cibil_score" name="cibil_score" required>
+                    </div>
+
+                    <div class="input-group currency-input">
+                        <label><i class="fas fa-home icon"></i>Residential Assets Value:
+                            <span class="input-help">Enter the total market value of your residential properties (houses, apartments, land)</span>
+                        </label>
+                        <input type="number" id="residential_assets_value" name="residential_assets_value" required>
+                    </div>
+
+                    <div class="input-group currency-input">
+                        <label><i class="fas fa-building icon"></i>Commercial Assets Value:
+                            <span class="input-help">Enter the total market value of your commercial properties (shops, offices, warehouses)</span>
+                        </label>
+                        <input type="number" id="commercial_assets_value" name="commercial_assets_value" required>
+                    </div>
+
+                    <div class="input-group currency-input">
+                        <label><i class="fas fa-gem icon"></i>Luxury Assets Value:
+                            <span class="input-help">Enter the estimated value of luxury assets (cars, jewelry, boats, etc.)</span>
+                        </label>
+                        <input type="number" id="luxury_assets_value" name="luxury_assets_value" required>
+                    </div>
+
+                    <div class="input-group currency-input">
+                        <label><i class="fas fa-university icon"></i>Bank Asset Value:
+                            <span class="input-help">Enter the total balance of your savings, fixed deposits, and other bank assets</span>
+                        </label>
+                        <input type="number" id="bank_asset_value" name="bank_asset_value" required>
+                    </div>
+                </div>
+
+                <div class="submit-container">
+                    <button type="button" name="submit" id="submit" onclick="send_Data()" class="submit-btn">
+                        <i class="fas fa-calculator"></i> Predict Loan Approval
+                    </button>
+                </div>
+            </form>
+
+            <div class="result-container" id="resultContainer">
+                <div class="result-card" id="resultCard">
+                    <div id="prediction" class="text-lg font-semibold text-gray-800"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function form_handler(event) {
+            event.preventDefault();
+        }
+
+        function send_Data(){
+            document.querySelector('form').addEventListener('submit',form_handler);
+            var fd= new FormData(document.querySelector('form'))
+            var xhr=new XMLHttpRequest();
+            xhr.open('POST','/loan',true);
+
+            // show loading spinner
+            var resultContainer = document.getElementById('resultContainer');
+            var prediction = document.getElementById('prediction');
+            prediction.innerHTML = '<div class="loader"></div><p class="mt-2 text-gray-600">Processing your application...</p>';
+            resultContainer.classList.remove('show');
+            resultContainer.classList.add('show');
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState == XMLHttpRequest.DONE) {
+                    let response = xhr.responseText.toLowerCase();
+                    let icon = '';
+                    let colorClass = '';
+                    let message = xhr.responseText;
+
+                    if (response.includes('approved') || response.includes('yes') || response.includes('eligible')) {
+                        icon = '<i class="fas fa-check-circle"></i>';
+                        colorClass = 'approved';
+                        message = "Congratulations! Your loan is likely to be approved.";
+                    } else if (response.includes('rejected') || response.includes('no') || response.includes('not eligible')) {
+                        icon = '<i class="fas fa-times-circle"></i>';
+                        colorClass = 'rejected';
+                        var amount=response.match(/\d+/g);
+                        message = "Sorry, your loan application may not be approved. <br>You can maximumly get "+amount;
+                    } else {
+                        icon = '<i class="fas fa-info-circle"></i>';
+                        colorClass = 'pending';
+                        message = "Your loan approval status is pending further review.";
+                    }
+
+                    prediction.innerHTML = `
+                        <span class="${colorClass} icon">${icon}</span>
+                        ${message}
+                    `;
+                    resultContainer.classList.add('show');
+                }
+            };
+            xhr.onload = function () {};
+            xhr.send(fd);
+        }
+    </script>
+</body>
+</html>
